@@ -4,9 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class CakeShopDetailUi extends StatefulWidget {
-  //สร้างตัวแปรรับค่าที่ส่งมาจากหน้า CakeShopListUi
   final CakeShop? cakeShop;
 
   const CakeShopDetailUi({super.key, this.cakeShop});
@@ -16,10 +16,28 @@ class CakeShopDetailUi extends StatefulWidget {
 }
 
 class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
+  Future<void> _makePhoneCall(String phoneNumber) async {
+    final Uri launchUri = Uri(
+      scheme: 'tel',
+      path: phoneNumber,
+    );
+    await launchUrl(launchUri);
+  }
+
+  Future<void> _launchWeb(String urlString) async {
+    if (urlString == '-' || urlString.isEmpty) return;
+    final Uri url = Uri.parse(urlString);
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    double lat = double.tryParse(widget.cakeShop?.latitude ?? '13.736717') ?? 13.736717;
-    double lng = double.tryParse(widget.cakeShop?.longitude ?? '100.523186') ?? 100.523186;
+    double lat =
+        double.tryParse(widget.cakeShop?.latitude ?? '13.736717') ?? 13.736717;
+    double lng = double.tryParse(widget.cakeShop?.longitude ?? '100.523186') ??
+        100.523186;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -41,7 +59,6 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
         child: Column(
           children: [
             const SizedBox(height: 20),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
@@ -53,8 +70,11 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
                       width: MediaQuery.of(context).size.width * 0.6,
                       height: 160,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => 
-                          Container(width: MediaQuery.of(context).size.width * 0.6, height: 160, color: Colors.grey[200], child: const Icon(Icons.image, color: Colors.grey)),
+                      errorBuilder: (context, error, stackTrace) => Container(
+                          width: MediaQuery.of(context).size.width * 0.6,
+                          height: 160,
+                          color: Colors.grey[200],
+                          child: const Icon(Icons.image, color: Colors.grey)),
                     ),
                   ),
                   const SizedBox(height: 15),
@@ -68,8 +88,14 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
                           width: MediaQuery.of(context).size.width * 0.4,
                           height: 120,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => 
-                              Container(width: MediaQuery.of(context).size.width * 0.4, height: 120, color: Colors.grey[200], child: const Icon(Icons.image, color: Colors.grey)),
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.4,
+                                  height: 120,
+                                  color: Colors.grey[200],
+                                  child: const Icon(Icons.image,
+                                      color: Colors.grey)),
                         ),
                       ),
                       const SizedBox(width: 15),
@@ -80,8 +106,14 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
                           width: MediaQuery.of(context).size.width * 0.4,
                           height: 120,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => 
-                              Container(width: MediaQuery.of(context).size.width * 0.4, height: 120, color: Colors.grey[200], child: const Icon(Icons.image, color: Colors.grey)),
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.4,
+                                  height: 120,
+                                  color: Colors.grey[200],
+                                  child: const Icon(Icons.image,
+                                      color: Colors.grey)),
                         ),
                       ),
                     ],
@@ -89,9 +121,7 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
                 ],
               ),
             ),
-
             const SizedBox(height: 30),
-
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: const EdgeInsets.all(20),
@@ -101,21 +131,49 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
               ),
               child: Column(
                 children: [
-                  _buildInfoRow(icon: Icons.store, color: Colors.grey.shade700, text: widget.cakeShop?.name ?? '-'),
+                  _buildInfoRow(
+                      icon: Icons.store,
+                      color: Colors.grey.shade700,
+                      text: widget.cakeShop?.name ?? '-'),
                   const SizedBox(height: 15),
-                  _buildInfoRow(icon: Icons.location_on, color: Colors.grey.shade700, text: widget.cakeShop?.address ?? '-'),
+                  _buildInfoRow(
+                      icon: Icons.location_on,
+                      color: Colors.grey.shade700,
+                      text: widget.cakeShop?.address ?? '-'),
                   const SizedBox(height: 15),
-                  _buildInfoRow(icon: Icons.phone, color: Colors.green, text: widget.cakeShop?.phone ?? '-'),
+                  _buildInfoRow(
+                    icon: Icons.phone,
+                    color: Colors.green,
+                    text: widget.cakeShop?.phone ?? '-',
+                    onTap: () {
+                      if (widget.cakeShop?.phone != null &&
+                          widget.cakeShop!.phone!.isNotEmpty) {
+                        _makePhoneCall(widget.cakeShop!.phone!);
+                      }
+                    },
+                  ),
                   const SizedBox(height: 15),
-                  _buildInfoRow(icon: FontAwesomeIcons.globe, color: Colors.amber, text: widget.cakeShop?.website ?? '-'),
+                  _buildInfoRow(
+                    icon: FontAwesomeIcons.globe,
+                    color: Colors.amber,
+                    text: widget.cakeShop?.website ?? '-',
+                    onTap: () {
+                      _launchWeb(widget.cakeShop?.website ?? '');
+                    },
+                  ),
                   const SizedBox(height: 15),
-                  _buildInfoRow(icon: FontAwesomeIcons.facebook, color: Colors.blue, text: widget.cakeShop?.facebook ?? '-'),
+                  _buildInfoRow(
+                    icon: FontAwesomeIcons.facebook,
+                    color: Colors.blue,
+                    text: widget.cakeShop?.facebook ?? '-',
+                    onTap: () {
+                      _launchWeb(widget.cakeShop?.facebook ?? '');
+                    },
+                  ),
                 ],
               ),
             ),
-
             const SizedBox(height: 30),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: ClipRRect(
@@ -130,13 +188,14 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
                     ),
                     children: [
                       TileLayer(
-                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         userAgentPackageName: 'com.example.app',
                       ),
                       MarkerLayer(
                         markers: [
                           Marker(
-                            point: LatLng(lat, lng), 
+                            point: LatLng(lat, lng),
                             width: 50,
                             height: 50,
                             child: const Icon(
@@ -152,7 +211,6 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
                 ),
               ),
             ),
-            
             const SizedBox(height: 40),
           ],
         ),
@@ -160,19 +218,33 @@ class _CakeShopDetailUiState extends State<CakeShopDetailUi> {
     );
   }
 
-  Widget _buildInfoRow({required IconData icon, required Color color, required String text}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: color, size: 22),
-        const SizedBox(width: 15),
-        Expanded(
-          child: Text(
-            text,
-            style: GoogleFonts.kanit(fontSize: 14, color: Colors.black87),
+  Widget _buildInfoRow(
+      {required IconData icon,
+      required Color color,
+      required String text,
+      VoidCallback? onTap}) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Text(
+                  text,
+                  style: GoogleFonts.kanit(fontSize: 14, color: Colors.black87),
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
